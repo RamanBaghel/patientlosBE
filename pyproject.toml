@@ -7,7 +7,9 @@ authors = [
     { name = "Raman Baghel", email = "147156652+RamanBaghel@users.noreply.github.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "pandas>=3.1.2",
+]
 
 [project.scripts]
 patientlosbe = "patientlosbe:main"
