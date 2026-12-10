@@ -43,5 +43,4 @@ This is the Git Workflow.
    git branch -D helio_new_task          # Force-delete only the local branch; remote branch remains on GitHub
 
 8. Start the next task by pulling the latest master and creating another branch.
-   git pull origin master                # Update local master with the latest remote master changes
    git checkout -b helio_next_task       # Create and switch to a new local branch based on updated local master
