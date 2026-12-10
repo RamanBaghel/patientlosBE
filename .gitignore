@@ -27,15 +27,19 @@ wheels/
 # Ignore VS Code generated files
 *.vscode
 
-# Raw data
-raw_data/
+# Data in the package. Ignore dataset files, but keep folder structure
+data/*
+!data/raw_data/
+!data/processed_data/
+!data/README.md
+!data/raw_data/README.md
+!data/processed_data/README.md
+
+# Ignore data file formats everywhere
 *.csv
 *.sqlite
 *.zip
-
-# Data in the package
-# Add files you want to include in the git repo using `git add -f file_name`
-data/
+*.parquet
 
 # Saved models
 models/
