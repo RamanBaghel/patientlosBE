@@ -1,0 +1,13 @@
+# local stuff
+.venv
+.git
+.env
+
+# big folders we don't need in the image
+data
+notebooks
+docs
+
+# cache and mac files
+**/__pycache__
+**/.DS_Store
