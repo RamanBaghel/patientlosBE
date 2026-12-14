@@ -1,0 +1,25 @@
+# python 3.12 base image
+FROM python:3.12-trixie
+
+# get uv
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+# no dev dependencies in the container
+ENV UV_NO_DEV=1
+WORKDIR /code
+
+# files needed to install the packages
+COPY pyproject.toml pyproject.toml
+COPY uv.lock uv.lock
+COPY README.md README.md
+COPY src src
+
+# install packages from uv.lock
+RUN uv sync --locked
+
+# api code and model
+COPY api api
+COPY models models
+
+# start the api on port 8080 (cloud run default)
+CMD ["uv", "run", "uvicorn", "api.fast:app", "--host", "0.0.0.0", "--port", "8080"]
