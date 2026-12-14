@@ -17,9 +17,11 @@ COPY src src
 # install packages from uv.lock
 RUN uv sync --locked
 
-# api code and model
+# api code, schemas, services and model
 COPY api api
+COPY schemas schemas
+COPY services services
 COPY models models
 
 # start the api on port 8080 (cloud run default)
-CMD ["uv", "run", "uvicorn", "api.fast:app", "--host", "0.0.0.0", "--port", "8080"]
+CMD ["uv", "run", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8080"]
