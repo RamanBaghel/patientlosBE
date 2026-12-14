@@ -1,0 +1,56 @@
+from functools import lru_cache
+from pathlib import Path
+
+import joblib
+import pandas as pd
+
+
+MODEL_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "models"
+    / "model_3f_logreg.joblib"
+)
+
+MODEL_VERSION = "model_3f_logreg"
+
+MODEL_FEATURES = [
+    "admission_type",
+    "age_at_admission",
+    "prior_admissions",
+]
+
+
+@lru_cache(maxsize=1)
+def load_model():
+    """Load and cache the trained model."""
+    return joblib.load(MODEL_PATH)
+
+
+def predict(patient_data: dict):
+    """Generate a prediction using the three-feature model."""
+
+    model = load_model()
+
+    model_input = pd.DataFrame(
+        [
+            {
+                feature: patient_data[feature]
+                for feature in MODEL_FEATURES
+            }
+        ]
+    )
+
+    prediction = int(model.predict(model_input)[0])
+    probabilities = model.predict_proba(model_input)[0]
+
+    return {
+        "model_version": MODEL_VERSION,
+        "prediction": prediction,
+        "predicted_category": (
+            "long_stay" if prediction == 1 else "short_stay"
+        ),
+        "probabilities": {
+            "short_stay": float(probabilities[0]),
+            "long_stay": float(probabilities[1]),
+        },
+    }
