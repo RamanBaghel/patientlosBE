@@ -1,7 +1,7 @@
 [project]
 name = "patientlosbe"
 version = "0.1.0"
-description = "Add your description here"
+description = "FastAPI backend for experimental hospital length-of-stay prediction"
 readme = "README.md"
 authors = [
     { name = "Raman Baghel", email = "147156652+RamanBaghel@users.noreply.github.com" }
@@ -14,6 +14,7 @@ dependencies = [
     "fastapi>=0.166.0",
     "uvicorn>=0.56.0",
     "pyarrow>=26.0.1",
+    "joblib>=1.6.0",
 ]
 
 [project.scripts]
@@ -25,8 +26,10 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "httpx2>=2.18.1",
     "ipdb>=0.13.13",
     "ipykernel>=7.4.0",
     "ipython>=9.19.1",
+    "pytest>=9.2.0",
     "seaborn>=0.13.2",
 ]
