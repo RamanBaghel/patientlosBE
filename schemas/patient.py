@@ -38,4 +38,4 @@ class PredictionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     patient_data: PatientFeatures
-    model_version: str = "model_3f_logreg"
+    model_version: str = "xgboost"

@@ -1,3 +1,4 @@
+
 from functools import lru_cache
 from pathlib import Path
 
@@ -8,33 +9,41 @@ import pandas as pd
 MODEL_PATH = (
     Path(__file__).resolve().parents[1]
     / "models"
-    / "model_3f_logreg.joblib"
+    / "xgboost.joblib"
 )
 
-MODEL_VERSION = "model_3f_logreg"
+MODEL_VERSION = "xgboost"
 
 MODEL_FEATURES = [
     "admission_type",
     "age_at_admission",
     "prior_admissions",
+    "previous_heart_failure",
+    "previous_diabetes",
+    "previous_chronic_kidney_disease",
+    "creatinine_mean",
+    "bun_mean",
+    "sodium_mean",
+    "wbc_mean",
+    "hemoglobin_mean",
 ]
 
 
 @lru_cache(maxsize=1)
 def load_model():
-    """Load and cache the trained model."""
+    """Load and cache the trained XGBoost pipeline."""
     return joblib.load(MODEL_PATH)
 
 
 def predict(patient_data: dict):
-    """Generate a prediction using the three-feature model."""
+    """Generate a prediction using the 11-feature XGBoost model."""
 
     model = load_model()
 
     model_input = pd.DataFrame(
         [
             {
-                feature: patient_data[feature]
+                feature: patient_data.get(feature)
                 for feature in MODEL_FEATURES
             }
         ]

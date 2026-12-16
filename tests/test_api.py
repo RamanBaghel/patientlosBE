@@ -23,7 +23,7 @@ def test_health_endpoint():
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
     assert response.json()["model_loaded"] is True
-    assert response.json()["model_version"] == "model_3f_logreg"
+    assert response.json()["model_version"] == "xgboost"
 
 
 def test_prediction_endpoint():
@@ -50,7 +50,7 @@ def test_prediction_endpoint():
     result = response.json()
 
     assert result["status"] == "experimental"
-    assert result["model_version"] == "model_3f_logreg"
+    assert result["model_version"] == "xgboost"
     assert result["prediction"] in [0, 1]
     assert result["predicted_category"] in ["short_stay", "long_stay"]
 
