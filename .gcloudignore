@@ -1,0 +1,6 @@
+.venv/
+.git/
+__pycache__/
+*.py[cod]
+!models/
+!models/xgboost.joblib
