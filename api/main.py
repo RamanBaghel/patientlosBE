@@ -4,20 +4,16 @@ from fastapi import FastAPI, HTTPException
 from schemas.patient import PredictionRequest
 from services.prediction import load_model, predict as make_prediction, MODEL_VERSION
 
-
 app = FastAPI(
     title="PatientLOS API",
-    description="Backend API for the Patient Length of Stay prediction application.",
+    description="Backend API for the experimental hospital length-of-stay prediction application.",
     version="0.2.0",
 )
 
 
 @app.get("/")
 def root():
-    return {
-        "message": "PatientLOS API is running",
-        "status": "ok",
-    }
+    return {"message": "PatientLOS API is running", "status": "ok"}
 
 
 @app.get("/health")

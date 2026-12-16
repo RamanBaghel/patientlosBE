@@ -1,5 +1,6 @@
 # python 3.12 base image
 FROM python:3.12-trixie
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
 
 # get uv
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
