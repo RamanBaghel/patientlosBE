@@ -49,6 +49,10 @@ def predict(patient_data: dict):
         ]
     )
 
+    # None -> NaN, so the imputer in the pipeline fills missing lab values like in training
+    numeric_features = [f for f in MODEL_FEATURES if f != "admission_type"]
+    model_input[numeric_features] = model_input[numeric_features].astype(float)
+
     prediction = int(model.predict(model_input)[0])
     probabilities = model.predict_proba(model_input)[0]
 
