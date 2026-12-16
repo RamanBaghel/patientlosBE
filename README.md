@@ -6,20 +6,14 @@ The API accepts patient admission information and returns an experimental predic
 
 ## Current Model
 
-The current API uses `model_3f_logreg`, a trained logistic regression pipeline.
+The current API uses `xgboost`, a trained XGBoost pipeline (preprocessing + classifier), trained in `notebooks/common_notebooks/6. model_final.ipynb`.
 
 **Prediction target:**
 
 - `0` — Short stay: hospital LOS under 4 days.
 - `1` — Long stay: hospital LOS of 4 days or longer.
 
-The API accepts all 11 agreed patient features, but the current model uses only these three:
-
-1. `admission_type`
-2. `age_at_admission`
-3. `prior_admissions`
-
-The remaining eight features are accepted by the API but do not currently influence predictions. They are included to maintain a consistent API contract while the team develops the next model.
+The model uses all 11 patient features. `admission_type`, `age_at_admission` and `prior_admissions` are required. Medical history and lab values are optional: missing values are filled inside the model pipeline exactly as in training.
 
 Predictions are experimental and are not intended for clinical decision-making.
 
@@ -29,6 +23,9 @@ Predictions are experimental and are not intended for clinical decision-making.
 - FastAPI
 - Uvicorn
 - scikit-learn
+- XGBoost
+- Docker
+- Google Cloud Run
 - pandas
 - Joblib
 - Pydantic
@@ -53,19 +50,15 @@ uv sync --locked --dev
 
 This creates the project environment and installs the dependencies specified in the project configuration and lockfile.
 
-### 3. Obtain the model artifact
+### 3. Model artifact
 
-Model files are intentionally excluded from this repository.
-
-Obtain `model_3f_logreg.joblib` from the team member responsible for maintaining the trained models.
-
-Place the file in:
+The trained model is included in this repository:
 
 ```text
-models/model_3f_logreg.joblib
+models/xgboost.joblib
 ```
 
-The API requires this file to load the prediction model. Without it, the health check and prediction endpoint will not work.
+The API loads this file at startup. Without it, the health check and prediction endpoint will not work.
 
 ### 4. Start the API
 
@@ -139,7 +132,7 @@ Example response:
 ```json
 {
   "status": "experimental",
-  "model_version": "model_3f_logreg",
+  "model_version": "xgboost",
   "prediction": 1,
   "predicted_category": "long_stay",
   "probabilities": {
@@ -150,9 +143,9 @@ Example response:
 }
 ```
 
-The numerical probabilities above are illustrative.
+Optional fields can be omitted or sent as `null`. Do not send `0` for a missing lab value: `0` is treated as a real measurement.
 
-The `model_version` field defaults to `model_3f_logreg`. The API currently supports this model version.
+The `model_version` field defaults to `xgboost`. The API currently supports this model version.
 
 ## Running Tests
 
@@ -161,6 +154,32 @@ Run the automated test suite:
 ```bash
 uv run pytest -v
 ```
+
+## Deployment (Docker & Cloud Run)
+
+The API runs as a Docker container on Google Cloud Run (project `hospital-stay-prediction`, region `europe-west1`).
+
+Live API: `https://patientlos-api-953315719303.europe-west1.run.app`
+
+1. Copy `.env.sample` to `.env`, set `GCP_PROJECT_ID` and a new `DOCKER_IMAGE_VERSION`, then run `direnv allow`.
+2. Build and test locally:
+
+```bash
+make docker_build_local
+make docker_run_local
+```
+
+The local API is then available at `http://localhost:8111`.
+
+3. Build, push and deploy to Cloud Run:
+
+```bash
+make docker_build
+make docker_push
+make docker_deploy
+```
+
+Deploy only from `master`, so the cloud version always matches the repository.
 
 ## Project Structure
 
@@ -172,7 +191,8 @@ patientlosBE/
 ├── data/
 ├── docs/
 ├── models/
-│   └── README.md
+│   ├── README.md
+│   └── xgboost.joblib
 ├── notebooks/
 ├── schemas/
 │   └── patient.py
@@ -180,6 +200,9 @@ patientlosBE/
 │   └── prediction.py
 ├── tests/
 │   └── test_api.py
+├── .env.sample
+├── Dockerfile
+├── Makefile
 ├── pyproject.toml
 ├── README.md
 └── uv.lock
@@ -192,6 +215,10 @@ The frontend should communicate with this backend through HTTP requests.
 For predictions, send a `POST` request to `/predict` with the patient data in the JSON request body.
 
 The frontend should not load or access the model file directly.
+
+Live frontend (Streamlit): `https://pierre-35-23-patient-los-fe-app-neojpr.streamlit.app/`
+
+The frontend sends requests to the live API (see Deployment), with `"model_version": "xgboost"`. Empty input fields must be sent as `null` (not `0`).
 
 ## Disclaimer
 

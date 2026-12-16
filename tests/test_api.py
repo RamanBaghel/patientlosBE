@@ -144,3 +144,16 @@ def test_health_endpoint_returns_503_when_model_fails():
 
     assert response.status_code == 503
     assert response.json()["detail"] == "Model could not be loaded"
+
+def test_missing_lab_values_are_imputed_like_in_training():
+    # the current model fills missing numeric values with -1, so "no labs" must equal "labs = -1"
+    base = {"admission_type": "EW EMER.", "age_at_admission": 67, "prior_admissions": 2,
+            "previous_heart_failure": 0, "previous_diabetes": 0, "previous_chronic_kidney_disease": 0}
+    labs_missing = {"patient_data": base}
+    labs_minus_one = {"patient_data": {**base, "creatinine_mean": -1, "bun_mean": -1,
+                                       "sodium_mean": -1, "wbc_mean": -1, "hemoglobin_mean": -1}}
+
+    r1 = client.post("/predict", json=labs_missing).json()
+    r2 = client.post("/predict", json=labs_minus_one).json()
+
+    assert abs(r1["probabilities"]["long_stay"] - r2["probabilities"]["long_stay"]) < 1e-6
