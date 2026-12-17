@@ -59,6 +59,11 @@ models/*
 secrets.toml
 *.json
 
+# Draft notebooks
+notebooks/helio_notebooks/
+notebooks/julia_notebooks/
+notebooks/peter_notebooks/
+notebooks/raman_notebooks/
 
 # User defined extras
 # Complete to your desire
